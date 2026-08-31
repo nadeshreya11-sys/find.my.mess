@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}All Messes - FindMyMess{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Explore Available Messes</h1>
+        <p class="text-sm text-gray-500 mt-1">Search and filter to find the ideal eating service suited to your budget and tastes.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <!-- Sidebar Filters -->
+        <div class="lg:col-span-1 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm h-fit">
+            <h3 class="font-bold text-gray-900 text-lg mb-4 flex items-center">
+                <i class="fa-solid fa-sliders text-primary-500 mr-2"></i> Filters
+            </h3>
+            
+            <form action="{{ url_for('messes_list') }}" method="GET" class="space-y-6">
+                <!-- Search bar in filters too -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Search Text</label>
+                    <div class="relative rounded-lg shadow-sm border border-gray-300 px-3 py-2 flex items-center bg-gray-50">
+                        <i class="fa-solid fa-magnifying-glass text-gray-400 mr-2 text-xs"></i>
+                        <input type="text" name="search" value="{{ request.args.get('search', '') }}" placeholder="Name or location..." class="w-full text-xs bg-transparent focus:outline-none text-gray-700">
+                    </div>
+                </div>
+
+                <!-- Location Select/Filter -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Select Location</label>
+                    <select name="location" class="w-full text-xs border border-gray-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <option value="">All Locations</option>
+                        {% for loc in locations %}
+                            <option value="{{ loc }}" {% if request.args.get('location') == loc %}selected{% endif %}>{{ loc }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Price Filter -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Max Price (Monthly)</label>
+                    <div class="relative rounded-lg shadow-sm border border-gray-300 px-3 py-2 flex items-center bg-gray-50">
+                        <span class="text-xs text-gray-500 mr-1">₹</span>
+                        <input type="number" name="max_price" value="{{ request.args.get('max_price', '') }}" placeholder="Maximum budget" class="w-full text-xs bg-transparent focus:outline-none text-gray-700">
+                    </div>
+                </div>
+
+                <!-- Rating Filter -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Min Rating</label>
+                    <select name="min_rating" class="w-full text-xs border border-gray-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <option value="">Any Rating</option>
+                        <option value="5" {% if request.args.get('min_rating') == '5' %}selected{% endif %}>⭐⭐⭐⭐⭐ (5/5)</option>
+                        <option value="4" {% if request.args.get('min_rating') == '4' %}selected{% endif %}>⭐⭐⭐⭐ & above</option>
+                        <option value="3" {% if request.args.get('min_rating') == '3' %}selected{% endif %}>⭐⭐⭐ & above</option>
+                        <option value="2" {% if request.args.get('min_rating') == '2' %}selected{% endif %}>⭐⭐ & above</option>
+                        <option value="1" {% if request.args.get('min_rating') == '1' %}selected{% endif %}>⭐ & above</option>
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pt-2 space-y-2">
+                    <button type="submit" class="w-full bg-primary-500 hover:bg-primary-600 text-white font-semibold py-2 px-4 rounded-lg text-xs transition-colors shadow-sm">
+                        Apply Filters
+                    </button>
+                    <a href="{{ url_for('messes_list') }}" class="w-full block text-center bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-lg text-xs transition-colors">
+                        Clear All
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Mess Listings Grid -->
+        <div class="lg:col-span-3">
+            {% if messes %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {% for mess in messes %}
+                        <div class="bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-100 overflow-hidden flex flex-col transition-shadow">
+                            <!-- Image -->
+                            <div class="h-44 overflow-hidden relative bg-gray-100">
+                                {% if mess.image and mess.image != 'default_mess.jpg' %}
+                                    <img src="{{ url_for('static', filename='uploads/' + mess.image) }}" alt="{{ mess.name }}" class="w-full h-full object-cover">
+                                {% else %}
+                                    <div class="w-full h-full flex flex-col items-center justify-center text-gray-400 bg-amber-50/50">
+                                        <span class="text-4xl mb-2">🍱</span>
+                                        <span class="text-xs">No image available</span>
+                                    </div>
+                                {% endif %}
+                                <div class="absolute top-3 right-3 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full text-[10px] font-bold text-primary-700 shadow-sm border border-amber-100">
+                                    Boys: ₹{{ "{:,.0f}".format(mess.price_boys) }} | Girls: ₹{{ "{:,.0f}".format(mess.price_girls) }}
+                                </div>
+                            </div>
+                            
+                            <!-- Content -->
+                            <div class="p-5 flex-grow flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h3 class="font-bold text-gray-900 text-base line-clamp-1">{{ mess.name }}</h3>
+                                        <div class="flex items-center text-amber-500 text-xs font-semibold bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-100 flex-shrink-0">
+                                            <i class="fa-solid fa-star mr-1"></i>
+                                            <span>{{ mess.average_rating if mess.reviews else 'N/A' }}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <p class="text-gray-500 text-xs mb-2 flex items-center">
+                                        <i class="fa-solid fa-location-dot text-primary-500 mr-1 flex-shrink-0"></i>
+                                        <span class="truncate">{{ mess.location }}</span>
+                                    </p>
+                                    
+                                    <!-- Plate & Delivery Details -->
+                                    <div class="flex justify-between items-center text-[10px] text-gray-500 mb-3 bg-gray-50 p-2 rounded-lg border border-gray-100">
+                                        <span>🍽️ Plate: <strong>₹{{ "{:,.0f}".format(mess.price_per_plate) }}</strong></span>
+                                        <span>
+                                            {% if mess.has_delivery %}
+                                                <span class="text-green-600 font-semibold"><i class="fa-solid fa-truck"></i> Delivery (₹{{ "{:,.0f}".format(mess.delivery_charge) }})</span>
+                                            {% else %}
+                                                <span class="text-gray-400"><i class="fa-solid fa-ban"></i> No Delivery</span>
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    
+                                    <p class="text-gray-600 text-xs line-clamp-2 mb-4">
+                                        {{ mess.description }}
+                                    </p>
+                                </div>
+                                
+                                <a href="{{ url_for('mess_detail', mess_id=mess.id) }}" class="w-full block text-center bg-primary-50 hover:bg-primary-100 text-primary-700 hover:text-primary-800 font-semibold py-2 px-4 rounded-xl text-xs transition-colors border border-primary-100">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="py-20 text-center text-gray-500 bg-white border border-dashed border-gray-200 rounded-2xl">
+                    <span class="text-5xl">🔍</span>
+                    <p class="mt-4 text-base font-medium text-gray-900">No mess services found matching your criteria</p>
+                    <p class="text-sm text-gray-400 mt-1">Try modifying your search text or expanding filters.</p>
+                    <a href="{{ url_for('messes_list') }}" class="mt-6 inline-block bg-primary-500 hover:bg-primary-600 text-white font-semibold py-2 px-6 rounded-lg text-xs transition-colors shadow-sm">
+                        Reset Filters
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

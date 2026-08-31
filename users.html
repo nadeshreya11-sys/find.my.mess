@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - FindMyMess{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col md:flex-row gap-8">
+        
+        <!-- Sidebar Navigation -->
+        <div class="w-full md:w-64 flex-shrink-0">
+            <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-6">
+                <div>
+                    <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">System Control</h3>
+                    <p class="text-sm font-bold text-gray-900 mt-1">Admin Panel</p>
+                </div>
+                
+                <nav class="space-y-1.5">
+                    <a href="{{ url_for('admin_dashboard') }}" class="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                        <i class="fa-solid fa-chart-pie mr-3 text-gray-400"></i> Dashboard
+                    </a>
+                    
+                    <a href="{{ url_for('admin_users') }}" class="flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors bg-red-50 text-red-700">
+                        <i class="fa-solid fa-users-gear mr-3 text-red-500"></i> Users & Owners
+                    </a>
+                    
+                    <a href="{{ url_for('admin_messes') }}" class="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                        <i class="fa-solid fa-utensils mr-3 text-gray-400"></i> All Messes
+                    </a>
+
+                    <a href="{{ url_for('admin_messes') }}?status=pending" class="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                        <i class="fa-solid fa-hourglass-half mr-3 text-gray-400"></i> Pending Messes
+                    </a>
+                    
+                    <a href="{{ url_for('admin_reviews') }}" class="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                        <i class="fa-solid fa-comments mr-3 text-gray-400"></i> Moderate Reviews
+                    </a>
+                    
+                    <hr class="border-gray-100 my-4">
+                    
+                    <a href="{{ url_for('logout') }}" class="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors">
+                        <i class="fa-solid fa-right-from-bracket mr-3"></i> Logout
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main User List Content -->
+        <div class="flex-grow space-y-8">
+            
+            <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex justify-between items-center flex-wrap gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Manage Users</h1>
+                    <p class="text-xs text-gray-500 mt-1">Activate/deactivate accounts for customers and owners.</p>
+                </div>
+            </div>
+
+            <!-- Users Table Card -->
+            <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+                {% if users %}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-gray-100 text-gray-400 font-semibold uppercase tracking-wider">
+                                    <th class="pb-3 pr-4">User Name</th>
+                                    <th class="pb-3 px-4">Email</th>
+                                    <th class="pb-3 px-4">Phone</th>
+                                    <th class="pb-3 px-4">Role</th>
+                                    <th class="pb-3 px-4">Status</th>
+                                    <th class="pb-3 pl-4 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-50 text-gray-600">
+                                {% for u in users %}
+                                    <tr class="{% if u.id == current_user.id %}bg-red-50/20{% endif %}">
+                                        <td class="py-4 pr-4 font-bold text-gray-900">
+                                            {{ u.name }} {% if u.id == current_user.id %}<span class="text-[9px] bg-red-100 text-red-700 font-semibold px-1.5 py-0.5 rounded ml-1">You</span>{% endif %}
+                                        </td>
+                                        <td class="py-4 px-4">{{ u.email }}</td>
+                                        <td class="py-4 px-4">{{ u.phone if u.phone else 'N/A' }}</td>
+                                        <td class="py-4 px-4 uppercase font-semibold text-[10px]">
+                                            {% if u.role == 'admin' %}
+                                                <span class="text-red-700 font-bold">Admin</span>
+                                            {% elif u.role == 'owner' %}
+                                                <span class="text-secondary-700">Owner</span>
+                                            {% else %}
+                                                <span class="text-primary-700">User</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-4 px-4 whitespace-nowrap">
+                                            {% if u.is_active %}
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-50 text-green-700 border border-green-200">
+                                                    Active
+                                                </span>
+                                            {% else %}
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200">
+                                                    Suspended
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-4 pl-4 text-right">
+                                            {% if u.id != current_user.id and u.role != 'admin' %}
+                                                <a href="{{ url_for('admin_toggle_user', user_id=u.id) }}" class="inline-block text-xs font-bold py-1.5 px-3 rounded-lg border transition-colors {{ 'bg-red-50 hover:bg-red-100 text-red-700 border-red-100' if u.is_active else 'bg-green-50 hover:bg-green-100 text-green-700 border-green-100' }}">
+                                                    {{ 'Deactivate' if u.is_active else 'Activate' }}
+                                                </a>
+                                            {% else %}
+                                                <span class="text-gray-400 text-xs italic">Restricted</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-center text-gray-400 text-sm py-8">No registered users in the database.</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}

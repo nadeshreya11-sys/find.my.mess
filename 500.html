@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error (500) - FindMyMess{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto my-20 px-4 text-center">
+    <div class="bg-white p-8 rounded-2xl shadow-md border border-gray-100 space-y-6">
+        <div class="text-orange-500 text-6xl">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div class="space-y-2">
+            <h1 class="text-3xl font-extrabold text-gray-900">Server Error</h1>
+            <p class="text-sm text-gray-500">Error Code: 500 Internal Server Error</p>
+        </div>
+        <p class="text-gray-600 text-sm leading-relaxed">
+            A temporary internal error occurred on our servers. Our system administrators have been notified. Please try reloading the page or visit us again shortly.
+        </p>
+        <div class="pt-2">
+            <a href="{{ url_for('home') }}" class="block w-full bg-primary-500 hover:bg-primary-600 text-white font-bold py-2.5 px-4 rounded-lg text-xs transition-colors shadow-sm text-center">
+                Go to Homepage
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

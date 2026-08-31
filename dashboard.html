@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - FindMyMess{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <!-- Header banner -->
+    <div class="bg-gradient-to-r from-primary-500 to-amber-600 rounded-2xl p-8 text-white shadow-sm mb-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div>
+            <h1 class="text-3xl font-bold">Hello, {{ current_user.name }}!</h1>
+            <p class="text-amber-100 text-sm mt-1">Manage your reviews, view rated messes, and update your personal details here.</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{{ url_for('profile') }}" class="bg-white/20 hover:bg-white/30 text-white border border-white/20 font-semibold py-2 px-4 rounded-xl text-sm transition-colors flex items-center">
+                <i class="fa-solid fa-user-gear mr-1.5"></i> Edit Profile
+            </a>
+            <a href="{{ url_for('messes_list') }}" class="bg-white text-primary-700 hover:bg-amber-50 font-bold py-2 px-4 rounded-xl text-sm transition-colors shadow-md flex items-center">
+                <i class="fa-solid fa-magnifying-glass mr-1.5"></i> Browse Messes
+            </a>
+        </div>
+    </div>
+
+    <!-- Expiry Alert Warning Notification -->
+    {% if show_warning %}
+        <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-8 rounded-r-xl shadow-sm animate-pulse flex items-start" role="alert">
+            <div class="text-red-500 text-lg mr-3 mt-0.5">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <div>
+                <h3 class="text-sm font-bold text-red-800">Subscription Ending Soon!</h3>
+                <p class="text-xs text-red-700 mt-1">
+                    Your monthly subscription for **{{ active_sub.mess.name }}** is ending in **{{ days_left }} day(s)** on **{{ active_sub.end_date.strftime('%d %B %Y') }}**. 
+                    Please renew your payment/subscription to prevent automatic account suspension!
+                </p>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Subscription Info Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <!-- Monthly Charges Paid Card -->
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center">
+            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center mr-4 text-xl flex-shrink-0">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+            <div>
+                <span class="block text-2xl font-bold text-gray-900">₹{{ "{:,.0f}".format(total_monthly_paid) }}</span>
+                <span class="text-xs text-gray-400 font-medium uppercase tracking-wider block mt-0.5">Monthly Paid</span>
+            </div>
+        </div>
+
+        <!-- Active Subscription Details -->
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center col-span-2">
+            <div class="w-12 h-12 rounded-xl bg-green-50 text-green-500 flex items-center justify-center mr-4 text-xl flex-shrink-0">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div class="flex-grow">
+                {% if active_sub and days_left is not none %}
+                    <span class="block text-sm font-bold text-gray-900">Active Sub: <a href="{{ url_for('mess_detail', mess_id=active_sub.mess_id) }}" class="hover:text-primary-600 underline">{{ active_sub.mess.name }}</a></span>
+                    <span class="text-xs text-gray-500 mt-1 block">
+                        Valid until: <strong>{{ active_sub.end_date.strftime('%d-%m-%Y') }}</strong> 
+                        ({% if days_left == 0 %}Expires today!{% else %}{{ days_left }} days left{% endif %})
+                    </span>
+                {% else %}
+                    <span class="block text-sm font-bold text-gray-400">No Active Monthly Subscription</span>
+                    <span class="text-xs text-gray-400 mt-1 block">Subscribe to a mess service to activate daily meals and avoid account suspension.</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick statistics -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center">
+            <div class="w-12 h-12 rounded-xl bg-primary-50 text-primary-500 flex items-center justify-center mr-4 text-xl">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <div>
+                <span class="block text-2xl font-bold text-gray-900">{{ current_user.reviews|length }}</span>
+                <span class="text-xs text-gray-400 font-medium uppercase tracking-wider">Reviews Written</span>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center">
+            <div class="w-12 h-12 rounded-xl bg-green-50 text-green-500 flex items-center justify-center mr-4 text-xl">
+                <i class="fa-solid fa-phone"></i>
+            </div>
+            <div>
+                <span class="block text-sm font-semibold text-gray-900 truncate">{{ current_user.phone }}</span>
+                <span class="text-xs text-gray-400 font-medium uppercase tracking-wider">Phone Number</span>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center mr-4 text-xl">
+                <i class="fa-solid fa-envelope"></i>
+            </div>
+            <div>
+                <span class="block text-sm font-semibold text-gray-900 truncate">{{ current_user.email }}</span>
+                <span class="text-xs text-gray-400 font-medium uppercase tracking-wider">Registered Email</span>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center">
+            <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-500 flex items-center justify-center mr-4 text-xl">
+                <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div>
+                <span class="block text-sm font-semibold text-gray-900">{{ current_user.created_at.strftime('%d %b %Y') }}</span>
+                <span class="text-xs text-gray-400 font-medium uppercase tracking-wider">Member Since</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- User's Reviews Section -->
+    <div class="bg-white rounded-2xl border border-gray-100 p-8 shadow-sm">
+        <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+            <i class="fa-solid fa-comment-dots text-primary-500 mr-2"></i> Your Reviews & Ratings
+        </h2>
+
+        {% if current_user.reviews %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-100 text-gray-400 font-semibold uppercase tracking-wider text-xs">
+                            <th class="pb-3 pr-4">Mess Name</th>
+                            <th class="pb-3 px-4">Rating</th>
+                            <th class="pb-3 px-4">Comment</th>
+                            <th class="pb-3 px-4">Submitted On</th>
+                            <th class="pb-3 pl-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50 text-gray-600">
+                        {% for review in current_user.reviews %}
+                            <tr>
+                                <td class="py-4 pr-4 font-semibold text-gray-900">
+                                    <a href="{{ url_for('mess_detail', mess_id=review.mess_id) }}" class="hover:text-primary-600">
+                                        {{ review.mess.name }}
+                                    </a>
+                                </td>
+                                <td class="py-4 px-4 whitespace-nowrap">
+                                    <div class="flex text-amber-500 text-xs">
+                                        {% for star in range(1, 6) %}
+                                            <i class="fa-{% if star <= review.rating %}solid{% else %}regular{% endif %} fa-star"></i>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 max-w-xs truncate" title="{{ review.comment }}">
+                                    {{ review.comment }}
+                                </td>
+                                <td class="py-4 px-4 text-xs text-gray-400 whitespace-nowrap">
+                                    {{ review.created_at.strftime('%d-%m-%Y %H:%M') }}
+                                </td>
+                                <td class="py-4 pl-4 text-right whitespace-nowrap space-x-3 text-xs">
+                                    <a href="{{ url_for('edit_review', review_id=review.id) }}" class="text-primary-600 hover:text-primary-700 font-semibold inline-flex items-center">
+                                        <i class="fa-solid fa-pencil mr-1"></i> Edit
+                                    </a>
+                                    <a href="{{ url_for('delete_review', review_id=review.id) }}" onclick="return confirm('Are you sure you want to delete this review?');" class="text-red-600 hover:text-red-700 font-semibold inline-flex items-center">
+                                        <i class="fa-solid fa-trash-can mr-1"></i> Delete
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="py-10 text-center text-gray-400 text-sm border border-dashed border-gray-200 rounded-xl">
+                <span class="text-4xl block mb-2">⭐</span>
+                <p>You haven't reviewed any mess services yet.</p>
+                <a href="{{ url_for('messes_list') }}" class="text-primary-600 hover:underline font-semibold mt-1 inline-block">Browse and review now</a>
+            </div>
+    </div>
+
+    <!-- User's Bookings and Receipts -->
+    <div class="bg-white rounded-2xl border border-gray-100 p-8 shadow-sm mt-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+            <i class="fa-solid fa-receipt text-secondary-500 mr-2"></i> Booking & Payment History
+        </h2>
+
+        {% if all_bookings %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-100 text-gray-400 font-semibold uppercase tracking-wider text-xs">
+                            <th class="pb-3 pr-4">Mess Name</th>
+                            <th class="pb-3 px-4">Booking Type</th>
+                            <th class="pb-3 px-4">Amount Paid</th>
+                            <th class="pb-3 px-4">Duration</th>
+                            <th class="pb-3 px-4">Delivery</th>
+                            <th class="pb-3 pl-4 text-right">Receipt Date</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50 text-gray-600">
+                        {% for booking in all_bookings %}
+                            <tr>
+                                <td class="py-4 pr-4 font-semibold text-gray-900">
+                                    <a href="{{ url_for('mess_detail', mess_id=booking.mess_id) }}" class="hover:text-primary-600">
+                                        {{ booking.mess.name }}
+                                    </a>
+                                </td>
+                                <td class="py-4 px-4 whitespace-nowrap">
+                                    {% if booking.booking_type == 'monthly' %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-primary-50 text-primary-700 border border-primary-200">
+                                            Monthly Sub
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-secondary-50 text-secondary-700 border border-secondary-200">
+                                            1-Day Meal
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-4 px-4 font-bold text-gray-900">
+                                    ₹{{ "{:,.0f}".format(booking.amount_paid) }}
+                                </td>
+                                <td class="py-4 px-4 text-xs">
+                                    {{ booking.start_date.strftime('%d-%m-%Y') }} to {{ booking.end_date.strftime('%d-%m-%Y') }}
+                                </td>
+                                <td class="py-4 px-4 text-xs">
+                                    {% if booking.has_delivery %}
+                                        <span class="text-green-600 font-medium"><i class="fa-solid fa-truck"></i> Home Delivery</span>
+                                    {% else %}
+                                        <span class="text-gray-400">Eat-in / Pickup</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-4 pl-4 text-right text-xs text-gray-400">
+                                    {{ booking.created_at.strftime('%d-%m-%Y %H:%M') }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="py-10 text-center text-gray-400 text-sm border border-dashed border-gray-200 rounded-xl">
+                <span class="text-4xl block mb-2">🍽️</span>
+                <p>You haven't booked any meals or subscriptions yet.</p>
+                <a href="{{ url_for('messes_list') }}" class="text-secondary-600 hover:underline font-semibold mt-1 inline-block">Order a meal now</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

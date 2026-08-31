@@ -1,0 +1,61 @@
+<nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <div class="flex items-center space-x-8">
+                <!-- Logo with uploaded Logo Image -->
+                <a href="{{ url_for('home') }}" class="flex items-center space-x-2">
+                    <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="🍱 FindMyMess Logo" class="h-10 w-10 rounded-full object-cover border-2 border-primary-500 shadow-sm">
+                    <span class="text-xl font-bold text-gray-900 tracking-wide flex items-center">
+                        FindMyMess
+                    </span>
+                </a>
+                
+                <!-- Desktop Nav Links -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="{{ url_for('home') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        Home
+                    </a>
+                    <a href="{{ url_for('messes_list') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        Find Mess
+                    </a>
+                    <a href="{{ url_for('home') }}#about" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        About
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right side elements (auth & dashboard) -->
+            <div class="flex items-center space-x-4">
+                {% if current_user.is_authenticated %}
+                    <!-- Contextual Dashboard based on user role -->
+                    {% if current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="bg-red-50 text-red-700 hover:bg-red-100 px-4 py-2 rounded-lg text-sm font-semibold transition-colors border border-red-200">
+                            <i class="fa-solid fa-user-shield mr-1"></i> Admin Panel
+                        </a>
+                    {% elif current_user.role == 'owner' %}
+                        <a href="{{ url_for('owner_dashboard') }}" class="bg-secondary-50 text-secondary-700 hover:bg-secondary-100 px-4 py-2 rounded-lg text-sm font-semibold transition-colors border border-secondary-200">
+                            <i class="fa-solid fa-store mr-1"></i> Owner Panel
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('user_dashboard') }}" class="bg-primary-50 text-primary-700 hover:bg-primary-100 px-4 py-2 rounded-lg text-sm font-semibold transition-colors border border-primary-200">
+                            <i class="fa-solid fa-gauge mr-1"></i> Dashboard
+                        </a>
+                    {% endif %}
+                    
+                    <!-- Logout -->
+                    <a href="{{ url_for('logout') }}" class="text-gray-500 hover:text-red-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <i class="fa-solid fa-sign-out-alt"></i> Logout
+                    </a>
+                {% else %}
+                    <!-- Auth links for guest -->
+                    <a href="{{ url_for('login') }}" class="text-gray-600 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        Login
+                    </a>
+                    <a href="{{ url_for('register') }}" class="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm">
+                        Register
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>

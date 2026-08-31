@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied (403) - FindMyMess{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto my-20 px-4 text-center">
+    <div class="bg-white p-8 rounded-2xl shadow-md border border-gray-100 space-y-6">
+        <div class="text-red-500 text-6xl">
+            <i class="fa-solid fa-ban animate-bounce"></i>
+        </div>
+        <div class="space-y-2">
+            <h1 class="text-3xl font-extrabold text-gray-900">Access Denied</h1>
+            <p class="text-sm text-gray-500">Error Code: 403 Forbidden</p>
+        </div>
+        <p class="text-gray-600 text-sm leading-relaxed">
+            You do not have the necessary security credentials or roles to view this restricted page. If you believe this is an error, please log in with correct account details.
+        </p>
+        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <a href="{{ url_for('home') }}" class="flex-grow bg-primary-500 hover:bg-primary-600 text-white font-bold py-2.5 px-4 rounded-lg text-xs transition-colors shadow-sm text-center">
+                Go to Homepage
+            </a>
+            <a href="{{ url_for('login') }}" class="flex-grow bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 px-4 rounded-lg text-xs transition-colors text-center">
+                Sign in Again
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

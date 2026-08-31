@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found (404) - FindMyMess{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto my-20 px-4 text-center">
+    <div class="bg-white p-8 rounded-2xl shadow-md border border-gray-100 space-y-6">
+        <div class="text-primary-500 text-6xl">
+            <i class="fa-solid fa-face-frown-open"></i>
+        </div>
+        <div class="space-y-2">
+            <h1 class="text-3xl font-extrabold text-gray-900">Page Not Found</h1>
+            <p class="text-sm text-gray-500">Error Code: 404 Not Found</p>
+        </div>
+        <p class="text-gray-600 text-sm leading-relaxed">
+            Oops! The mess listing or page you are looking for has been moved, deleted, or does not exist. Try searching for other messes.
+        </p>
+        <div class="pt-2">
+            <a href="{{ url_for('home') }}" class="block w-full bg-primary-500 hover:bg-primary-600 text-white font-bold py-2.5 px-4 rounded-lg text-xs transition-colors shadow-sm text-center">
+                Go to Homepage
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}FindMyMess - Find Your Mess. Find Your Meal.{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="relative bg-amber-50/70 overflow-hidden py-12 md:py-20 border-b border-amber-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            
+            <!-- Hero Text Left -->
+            <div class="space-y-6">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-primary-100 text-primary-800">
+                    🍱 Welcome to FindMyMess
+                </span>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 leading-tight">
+                    Find the Perfect <br>
+                    <span class="text-primary-600">Mess Near You</span>
+                </h1>
+                <p class="text-lg text-gray-600">
+                    Discover affordable and reliable mess services in your area. <br>
+                    <span class="italic font-semibold text-primary-700">"Find Your Mess. Find Your Meal."</span>
+                </p>
+                
+                <!-- Search Form -->
+                <form action="{{ url_for('messes_list') }}" method="GET" class="bg-white p-2 rounded-xl shadow-md border border-gray-100 flex flex-col sm:flex-row gap-2 max-w-lg">
+                    <div class="flex-grow flex items-center px-3">
+                        <i class="fa-solid fa-magnifying-glass text-gray-400 mr-2"></i>
+                        <input type="text" name="search" placeholder="Search by mess name or location..." class="w-full text-sm focus:outline-none text-gray-700 bg-transparent py-2.5" required>
+                    </div>
+                    <button type="submit" class="bg-primary-500 hover:bg-primary-600 text-white font-semibold py-2.5 px-6 rounded-lg transition-colors text-sm shadow-sm">
+                        Find Mess
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Hero Image Right -->
+            <div class="relative flex justify-center">
+                <div class="relative w-full max-w-md md:max-w-lg rounded-2xl overflow-hidden shadow-xl border-4 border-white bg-white">
+                    <!-- Render the user's uploaded hero image -->
+                    <img src="{{ url_for('static', filename='images/hero.jpg') }}" alt="Students dining together in mess hall" class="w-full h-80 object-cover">
+                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/60 to-transparent p-4 text-white">
+                        <p class="text-xs uppercase tracking-wider font-semibold text-amber-300">Student Friendly Services</p>
+                        <p class="text-sm font-medium">Affordable monthly rates starting from ₹1,500/month</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Featured Messes Section -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="flex justify-between items-end mb-10">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-900">Featured Mess Services</h2>
+            <p class="text-gray-500 mt-1 text-sm">Highly rated food options recommended by students</p>
+        </div>
+        <a href="{{ url_for('messes_list') }}" class="text-primary-600 hover:text-primary-700 font-semibold text-sm flex items-center group transition-colors">
+            View All Messes <i class="fa-solid fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i>
+        </a>
+    </div>
+
+    <!-- Mess Cards Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% if featured_messes %}
+            {% for mess in featured_messes %}
+                <div class="bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-100 overflow-hidden flex flex-col transition-shadow">
+                    <!-- Mess Image -->
+                    <div class="h-48 overflow-hidden relative bg-gray-100">
+                        {% if mess.image and mess.image != 'default_mess.jpg' %}
+                            <img src="{{ url_for('static', filename='uploads/' + mess.image) }}" alt="{{ mess.name }}" class="w-full h-full object-cover">
+                        {% else %}
+                            <div class="w-full h-full flex flex-col items-center justify-center text-gray-400 bg-amber-50/50">
+                                <span class="text-5xl mb-2">🍱</span>
+                                <span class="text-xs">No image available</span>
+                            </div>
+                        {% endif %}
+                        <div class="absolute top-3 right-3 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full text-[10px] font-bold text-primary-700 shadow-sm border border-amber-100">
+                            Boys: ₹{{ "{:,.0f}".format(mess.price_boys) }} | Girls: ₹{{ "{:,.0f}".format(mess.price_girls) }}
+                        </div>
+                    </div>
+                    
+                    <!-- Mess Content -->
+                    <div class="p-6 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-bold text-gray-900 text-lg line-clamp-1">{{ mess.name }}</h3>
+                                <!-- Average Rating -->
+                                <div class="flex items-center text-amber-500 text-sm font-semibold bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-100 flex-shrink-0">
+                                    <i class="fa-solid fa-star mr-1"></i>
+                                    <span>{{ mess.average_rating if mess.reviews else 'N/A' }}</span>
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-500 text-xs mb-2 flex items-center">
+                                <i class="fa-solid fa-location-dot text-primary-500 mr-1 flex-shrink-0"></i>
+                                <span class="truncate">{{ mess.location }}</span>
+                            </p>
+                            
+                            <!-- Plate & Delivery Details -->
+                            <div class="flex justify-between items-center text-xs text-gray-500 mb-3 bg-gray-50 p-2 rounded-lg border border-gray-100">
+                                <span>🍽️ Plate: <strong>₹{{ "{:,.0f}".format(mess.price_per_plate) }}</strong></span>
+                                <span>
+                                    {% if mess.has_delivery %}
+                                        <span class="text-green-600 font-semibold"><i class="fa-solid fa-truck"></i> Delivery (₹{{ "{:,.0f}".format(mess.delivery_charge) }})</span>
+                                    {% else %}
+                                        <span class="text-gray-400"><i class="fa-solid fa-ban"></i> No Delivery</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            
+                            <p class="text-gray-600 text-sm line-clamp-2 mb-4">
+                                {{ mess.description }}
+                            </p>
+                        </div>
+                        
+                        <a href="{{ url_for('mess_detail', mess_id=mess.id) }}" class="w-full block text-center bg-primary-50 hover:bg-primary-100 text-primary-700 hover:text-primary-800 font-semibold py-2 px-4 rounded-xl text-sm transition-colors border border-primary-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-span-full py-12 text-center text-gray-500 bg-white border border-dashed border-gray-200 rounded-2xl">
+                <span class="text-4xl">🥘</span>
+                <p class="mt-2 text-sm">No messes have been approved yet. Check back soon!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- About Section -->
+<div id="about" class="bg-white border-t border-b border-gray-100 py-16 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6">
+                <h2 class="text-3xl font-bold text-gray-900">About FindMyMess</h2>
+                <p class="text-gray-600 leading-relaxed">
+                    Living away from home is challenging, and finding healthy, clean, and delicious home-cooked meals should not be one of those challenges. 
+                    <strong>FindMyMess</strong> connects students, young professionals, and anyone staying away from home with independent local mess halls and home kitchen providers.
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                        <h4 class="font-bold text-gray-900">For Students</h4>
+                        <p class="text-xs text-gray-500 mt-1">Browse, filter by budget, check daily menus, and read authentic reviews left by your peers.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                        <h4 class="font-bold text-gray-900">For Mess Owners</h4>
+                        <p class="text-xs text-gray-500 mt-1">List your mess hall, manage menus, display ratings, and reach thousands of students in your neighborhood.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-primary-50 rounded-2xl p-8 border border-primary-100">
+                <h3 class="text-xl font-bold text-primary-800 mb-4">Why Choose Us?</h3>
+                <ul class="space-y-4">
+                    <li class="flex items-start">
+                        <div class="bg-primary-500 text-white rounded-full p-1.5 mr-3 flex-shrink-0 mt-0.5">
+                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+                        </div>
+                        <div>
+                            <strong class="text-gray-900 text-sm">Verified Mess Details</strong>
+                            <p class="text-xs text-gray-600">All listings are thoroughly reviewed and approved by administrators before going public.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <div class="bg-primary-500 text-white rounded-full p-1.5 mr-3 flex-shrink-0 mt-0.5">
+                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+                        </div>
+                        <div>
+                            <strong class="text-gray-900 text-sm">Honest Student Reviews</strong>
+                            <p class="text-xs text-gray-600">Peers rate cleanliness, taste, quantity, and promptness to ensure you make an informed choice.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start">
+                        <div class="bg-primary-500 text-white rounded-full p-1.5 mr-3 flex-shrink-0 mt-0.5">
+                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+                        </div>
+                        <div>
+                            <strong class="text-gray-900 text-sm">Weekly Menus Displayed</strong>
+                            <p class="text-xs text-gray-600">Preview menus (Veg/Non-veg details, special Sunday meals) before subscribing.</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

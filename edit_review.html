@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Review - FindMyMess{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto my-12 px-4">
+    <div class="bg-white p-8 rounded-2xl shadow-md border border-gray-100">
+        <div class="text-center mb-6">
+            <span class="text-4xl">📝</span>
+            <h1 class="text-2xl font-bold text-gray-900 mt-2">Edit Your Review</h1>
+            <p class="text-sm text-gray-500">Update your rating or comments for this mess</p>
+        </div>
+
+        <form method="POST" novalidate class="space-y-4">
+            {{ form.csrf_token }}
+
+            <div>
+                <label for="rating" class="block text-sm font-semibold text-gray-700 mb-1">Rating</label>
+                {{ form.rating(class="w-full text-sm border border-gray-300 rounded-lg p-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500") }}
+            </div>
+
+            <div>
+                <label for="comment" class="block text-sm font-semibold text-gray-700 mb-1">Comment</label>
+                {{ form.comment(class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-700", rows="4") }}
+                {% if form.comment.errors %}
+                    {% for error in form.comment.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="flex items-center space-x-3 pt-2">
+                <button type="submit" class="flex-grow bg-primary-500 hover:bg-primary-600 text-white font-semibold py-2.5 px-4 rounded-lg transition-colors text-sm shadow-sm">
+                    Save Changes
+                </button>
+                <a href="{{ url_for('mess_detail', mess_id=review.mess_id) }}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 px-4 rounded-lg text-sm transition-colors text-center">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
